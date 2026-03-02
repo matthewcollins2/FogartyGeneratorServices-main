@@ -1,23 +1,41 @@
-const mongoose = require('mongoose');
-
-const AppointmentSchema = mongoose.Schema(
+// const mongoose = require('mongoose');
+import mongoose from "mongoose";
+const AppointmentSchema = new mongoose.Schema(
     {
         userID: {
             type: String,
             required: true,
             default: ""
         },
-        appointmentDate: {
-            type: Date, //YYYY/MM/DD
+        appointmentDateTime: {
+            type: Date,
             require: true
         },
-         appointmentTime: {
+        rescheduledDateTime: {
+            type: Date,
+            default: null
+        },
+        generatorModel: {
             type: String,
-            required: true,
-            match: /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i //12 hour time format requrires two digit hour,
-                                                                //two digit min and AM/PM
-            
-         },
+            required: false, // optional
+            default: "",
+        },
+        serialNumber: {
+            type: String,
+            required: false, // optional
+            default: "",
+        },
+        description: {
+            type: String,
+            required: false, // optional
+            default: "",
+        },
+        status: {
+            type: String,
+            enum: ["pending", "accepted", "denied", "rescheduled"],
+            default: "pending"
+        },
+        
     },    
     {
         timestamps: true,
@@ -25,6 +43,7 @@ const AppointmentSchema = mongoose.Schema(
 
 );
 
-const Appointment = mongoose.model("Appointment", AppointmentSchema);
+// const Appointment = mongoose.model("Appointment", AppointmentSchema);
 
-module.exports = Appointment;
+// module.exports = Appointment;
+export default mongoose.model("Appointment", AppointmentSchema);

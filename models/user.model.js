@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
+import mongoose from "mongoose";
+import bcrypt from "bcrypt";
 
 const passwordRegex =  /^(?=(?:.*[A-Z]){2,})(?=(?:.*[a-z]){2,})(?=(?:.*\d){2,})(?=(?:.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]){2,}).{12,}$/;
 //^(?=(?:.*[A-Z]){2,}) at least 2 uppercase letters
@@ -16,7 +16,7 @@ const stateAbbreviations = [
   "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
 ];
 
-const AddressSchema = mongoose.Schema(
+const AddressSchema = new mongoose.Schema(
     {
         street: {
             type: String,
@@ -42,12 +42,12 @@ const AddressSchema = mongoose.Schema(
     }
 )
 
-const UserSchema = mongoose.Schema(
+const UserSchema = new mongoose.Schema(
     {
         userID: {
             type: String,
             required: true,
-            default: ""
+            unique: true
         },
 
         name: {
@@ -71,13 +71,15 @@ const UserSchema = mongoose.Schema(
         email: {
             type: String,
             required: true,
-            default: ""
+            unique: true,
+            lowercase: true,
+            match: [/^\S+@\S+\.\S+$/, "Invalid email."],
         },
 
         phoneNumber: {
             type: Number,
             required: true,
-            default: 0
+            match: [/^\+?[0-9\s\-()]{10,15}$/, "Invalid phone number."],
         }, 
         address: {
             type : AddressSchema,
@@ -86,26 +88,15 @@ const UserSchema = mongoose.Schema(
     },
     {
         timestamps: true,
+        discriminatorKey: "userType", 
     }
 );
-UserSchema.pre("save", async function (next) {
-    if(!this.isModified("password")) return next();
-
-    try{
-        const saltRounds = 12;
-        const hashed = await bcrypt.hash(this.password, saltRounds);
-        this.password = hashed;
-        next();
-    }catch (err){
-        next(err);
-    } 
-});
 
 //method to compare password during login 
 UserSchema.methods.comparePassword = async function (candidatePassword) {
     return bcrypt.compare(candidatePassword, this.password);    
 };
 
-const User = mongoose.model("User", UserSchema);
-
-module.exports = User;
+// const User = mongoose.model("User", UserSchema);
+export default mongoose.model("User", UserSchema);
+// module.exports = User;

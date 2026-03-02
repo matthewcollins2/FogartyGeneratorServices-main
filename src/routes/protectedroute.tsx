@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../context/Appcontext";
 
@@ -7,14 +7,49 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const { currentUser } = useContext(AuthContext);
+  const ctx = useContext(AuthContext);
+  const [checking, setChecking] = useState(true);
+  const [valid, setValid] = useState(false);
 
-  // Redirect to login if not authenticated
-  if (!currentUser) {
-    return <Navigate to="/login" replace />;
-  }
+  if (!ctx) return <Navigate to="/login" replace />;
 
-  // Otherwise, render the protected component (e.g. AdminRoutes)
+  const { currentUser, setCurrentUser } = ctx;
+
+  useEffect(() => {
+    const verify = async () => {
+      try {
+        const res = await fetch("http://localhost:3000/api/admins/checkAuth", {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (!res.ok) {
+          setValid(false);
+          setCurrentUser(null);
+        } else {
+          const data = await res.json();
+          setCurrentUser(data.admin);
+          setValid(true);
+        }
+      } catch {
+        setValid(false);
+        setCurrentUser(null);
+      } finally {
+        setChecking(false);
+      }
+    };
+
+    if (!currentUser) {
+      verify();
+    } else {
+      setValid(true);
+      setChecking(false);
+    }
+  }, [currentUser, setCurrentUser]);
+
+  if (checking) return <div>Checking authentication...</div>;
+  if (!valid) return <Navigate to="/login" replace />;
+
   return <>{children}</>;
 };
 

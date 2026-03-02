@@ -4,18 +4,21 @@ import PublicRoutes from "./routes/publicroutes";
 import AdminRoutes from "./routes/adminroutes";
 import Login from "./auth/admin/Login";
 import ProtectedRoute from "./routes/protectedroute";
-import { AuthProvider } from "./context/Appcontext"; // ensure AuthProvider is imported
 import AdminRegistration from "./routes/userregroute";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 
 const App: React.FC = () => {
   return (
-    <AuthProvider>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
       <BrowserRouter>
         <Routes>
           {/* Public portal */}
           <Route path="/*" element={<PublicRoutes />} />
-          {/*Admin User Reg*/}
+
+          {/* Admin User Reg */}
           <Route path="/adminreg" element={<AdminRegistration />} />
+
           {/* Login page */}
           <Route path="/login" element={<Login />} />
 
@@ -30,7 +33,7 @@ const App: React.FC = () => {
           />
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
+    </LocalizationProvider>
   );
 };
 

@@ -1,6 +1,7 @@
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { Container, Grid, Box, Typography, Button } from "@mui/material";
+import { Link } from "react-router-dom";
 
 function Servicespage() {
   return (
@@ -11,7 +12,7 @@ function Servicespage() {
           {/* Services Page Title */}
           <Box sx={{ mb: 4 }}>
             <Typography variant="h3" fontWeight={700} align="center">
-              <mark>Services</mark>
+              Services
             </Typography>
           </Box>
           {/* Request Parts Box */}
@@ -26,6 +27,8 @@ function Servicespage() {
           >
             <Button
               variant="text"
+              component={Link}
+              to="/RequestPart"
               style={{
                 fontFamily: "Sans-serif",
                 fontSize: "30px",
@@ -58,6 +61,8 @@ function Servicespage() {
             }}
           >
             <Button
+              component={Link}
+              to="/CurrentStockPage"
               variant="text"
               style={{
                 fontFamily: "Sans-serif",
@@ -89,6 +94,8 @@ function Servicespage() {
             }}
           >
             <Button
+              component={Link}
+              to="/Appointment"
               variant="text"
               style={{
                 fontFamily: "Sans-serif",
@@ -151,6 +158,8 @@ function Servicespage() {
             }}
           >
             <Button
+              component={Link}       // <-- Make it navigate
+              to="/leavereview"       // <-- Route to LeaveReview page
               variant="text"
               style={{
                 fontFamily: "Sans-serif",
